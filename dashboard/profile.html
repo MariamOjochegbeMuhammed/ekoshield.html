@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile &amp; Settings | EkoShield Assurance Plc</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="dashboard-profile">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head"><div><h1>Profile &amp; Account Settings</h1><p class="muted">Manage your demo account details.</p></div></div>
+
+      <div class="grid profile-grid" id="profileGrid">
+        <div class="card">
+          <h3>Account details</h3>
+          <form id="profileForm" novalidate style="margin-top:1rem">
+            <div class="form-field"><label for="pf-name">Full name</label><input id="pf-name" name="fullName"><p class="field-error" data-error-for="fullName"></p></div>
+            <div class="form-field"><label for="pf-email">Email address</label><input id="pf-email" name="email" type="email" disabled><p class="hint">Email cannot be changed in this demo.</p></div>
+            <div class="form-field"><label for="pf-phone">Phone number</label><input id="pf-phone" name="phone"><p class="field-error" data-error-for="phone"></p></div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:var(--space-5)">
+            <h3>Change password</h3>
+            <form id="passwordForm" novalidate style="margin-top:1rem">
+              <div class="form-field"><label for="pf-current">Current password</label><input id="pf-current" name="currentPassword" type="password"><p class="field-error" data-error-for="currentPassword"></p></div>
+              <div class="form-field"><label for="pf-new">New password</label><input id="pf-new" name="newPassword" type="password"><p class="field-error" data-error-for="newPassword"></p></div>
+              <button type="submit" class="btn btn-outline-navy">Update Password</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Demo environment</h3>
+            <p class="muted" style="margin-top:.5rem;font-size:.88rem">This dashboard runs on simulated data stored only in your browser. You can reset it back to the original demo seed at any time.</p>
+            <button class="btn btn-danger" id="resetDemoBtn" style="margin-top:1rem">Reset Demo Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  var user = EKO_DASHBOARD.init("profile.html", "Profile & Settings");
+  if (user) {
+    var profileForm = document.getElementById("profileForm");
+    profileForm.fullName.value = user.fullName;
+    profileForm.email.value = user.email;
+    profileForm.phone.value = user.phone || "";
+
+    var R = EKO_VALIDATE.RULES;
+    profileForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var result = EKO_VALIDATE.validate(profileForm, {
+        fullName: [{ test: R.required, message: "Enter your full name." }],
+        phone: [{ test: R.required, message: "Enter your phone number." }, { test: R.phone, message: "Enter a valid phone number." }]
+      });
+      if (!result.valid) return;
+      EKO_STORE.updateUser(user.id, { fullName: result.data.fullName, phone: result.data.phone });
+      EKO_UI.toast("Profile updated", "Your account details have been saved.", "success");
+    });
+
+    var passwordForm = document.getElementById("passwordForm");
+    passwordForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var current = passwordForm.currentPassword.value;
+      var next = passwordForm.newPassword.value;
+      EKO_VALIDATE.clearErrors(passwordForm);
+      var freshUser = EKO_STORE.findUserById(user.id);
+      if (current !== freshUser.password) {
+        EKO_VALIDATE.showError(passwordForm, "currentPassword", "Current password is incorrect.");
+        return;
+      }
+      if (!next || next.length < 8) {
+        EKO_VALIDATE.showError(passwordForm, "newPassword", "New password must be at least 8 characters.");
+        return;
+      }
+      EKO_STORE.updateUser(user.id, { password: next });
+      passwordForm.reset();
+      EKO_UI.toast("Password updated", "Your demo password has been changed.", "success");
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", function () {
+      if (!confirm("This will erase all demo data in this browser (accounts, policies, quotes, claims, payments) and restore the original seed data. Continue?")) return;
+      EKO_STORE.resetDemoData();
+      EKO_AUTH.logout();
+      window.location.href = "../index.html";
+    });
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

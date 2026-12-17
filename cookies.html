@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookie Policy | EkoShield Assurance Plc</title>
+<meta name="description" content="How the EkoShield demonstration website uses browser local storage and cookies.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ekoshield.ng/cookies.html">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="cookies">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container article-body">
+      <nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><span>Cookie Policy</span></nav>
+      <h1>Cookie Policy</h1>
+      <p class="muted">Last updated: <span data-year></span>-01-01 (demo document)</p>
+
+      <h2>1. No tracking cookies</h2>
+      <p>This demonstration site does not set advertising, analytics or third-party tracking cookies.</p>
+
+      <h2>2. Local storage (not a cookie, but similar purpose)</h2>
+      <p>To simulate a signed-in experience without a real backend, this site uses your browser's <code>localStorage</code> to remember a demo session token and demo records such as policies, quotes, claims, payments and notifications. This data stays on your device and is not sent to any server.</p>
+      <ul>
+        <li><strong>Purpose:</strong> keep you "logged in" to the demo dashboard and persist demo records between visits.</li>
+        <li><strong>Duration:</strong> until you clear your browser storage or use "Reset Demo Data" on the Profile page.</li>
+        <li><strong>Third parties:</strong> none — all storage is local to your browser.</li>
+      </ul>
+
+      <h2>3. Managing storage</h2>
+      <p>You can clear this data at any time through your browser settings (clear site data) or the in-app "Reset Demo Data" control.</p>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>EKO_UI.renderHeader(""); EKO_UI.renderFooter(); EKO_UI.refreshIcons();</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

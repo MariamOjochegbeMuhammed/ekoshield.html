@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Management | EkoShield Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="admin-customers">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head"><div><h1>Customer Management</h1><p class="muted">View customer records, policies and claims.</p></div></div>
+      <div class="toolbar"><input type="search" id="customerSearch" placeholder="Search by name or email…" style="max-width:320px"></div>
+      <div id="customersTable"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="customerModal">
+  <div class="modal-box" style="max-width:560px">
+    <div id="customerModalBody"></div>
+    <button class="btn btn-ghost btn-block" id="closeCustomerModal" style="margin-top:1rem">Close</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+  var admin = EKO_ADMIN.init("customers.html", "Customer Management");
+  if (admin) {
+    var tableEl = document.getElementById("customersTable");
+    var searchEl = document.getElementById("customerSearch");
+    var modal = document.getElementById("customerModal");
+
+    function customers() { return EKO_STORE.getUsers().filter(function (u) { return u.role === "customer"; }); }
+
+    function render() {
+      var q = searchEl.value.trim().toLowerCase();
+      var items = customers().filter(function (c) { return !q || c.fullName.toLowerCase().indexOf(q) !== -1 || c.email.toLowerCase().indexOf(q) !== -1; });
+      if (!items.length) { tableEl.innerHTML = '<div class="empty-state card">No matching customers.</div>'; return; }
+
+      tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Policies</th><th>Claims</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody>' +
+        items.map(function (c) {
+          var policyCount = EKO_STORE.getPoliciesForUser(c.id).length;
+          var claimCount = EKO_STORE.getClaimsForUser(c.id).length;
+          var status = c.accountStatus || "Active";
+          return '<tr><td>' + c.fullName + '</td><td>' + c.email + '</td><td>' + (c.phone || "—") + '</td><td>' + policyCount + '</td><td>' + claimCount + '</td><td><span class="badge badge-' + (status === "Active" ? "success" : "danger") + '"><span class="badge-dot"></span>' + status + '</span></td><td>' + EKO_UTILS.formatDate(c.createdAt) + '</td>' +
+            '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-view="' + c.id + '">View</button> <button class="btn btn-ghost btn-sm" data-toggle="' + c.id + '">' + (status === "Active" ? "Suspend" : "Reactivate") + '</button></td></tr>';
+        }).join("") + '</tbody></table></div>';
+
+      tableEl.querySelectorAll("[data-view]").forEach(function (btn) { btn.addEventListener("click", function () { openCustomer(btn.dataset.view); }); });
+      tableEl.querySelectorAll("[data-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var c = EKO_STORE.findUserById(btn.dataset.toggle);
+          var next = (c.accountStatus || "Active") === "Active" ? "Suspended" : "Active";
+          EKO_STORE.updateUser(c.id, { accountStatus: next });
+          EKO_STORE.addAuditLog(admin.fullName, "CUSTOMER_STATUS_CHANGED", "User", c.id, "Account status set to " + next);
+          render();
+        });
+      });
+    }
+
+    function openCustomer(id) {
+      var c = EKO_STORE.findUserById(id);
+      var policies = EKO_STORE.getPoliciesForUser(id);
+      var claims = EKO_STORE.getClaimsForUser(id);
+      document.getElementById("customerModalBody").innerHTML =
+        '<h3>' + c.fullName + '</h3><p class="muted" style="font-size:.85rem">' + c.email + ' · ' + (c.phone || "—") + '</p>' +
+        '<h4 style="margin-top:1.25rem">Policies (' + policies.length + ')</h4>' +
+        (policies.length ? policies.map(function (p) { return '<p style="font-size:.85rem;margin-top:.35rem">' + p.policyNumber + ' — ' + p.productName + ' (' + p.status + ')</p>'; }).join("") : '<p class="muted" style="font-size:.85rem">None</p>') +
+        '<h4 style="margin-top:1.25rem">Claims (' + claims.length + ')</h4>' +
+        (claims.length ? claims.map(function (cl) { return '<p style="font-size:.85rem;margin-top:.35rem">' + cl.claimReference + ' — ' + cl.status + '</p>'; }).join("") : '<p class="muted" style="font-size:.85rem">None</p>');
+      modal.classList.add("open");
+    }
+
+    document.getElementById("closeCustomerModal").addEventListener("click", function () { modal.classList.remove("open"); });
+    searchEl.addEventListener("input", EKO_UTILS.debounce(render, 150));
+    render();
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

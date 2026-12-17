@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Logs | EkoShield Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="admin-audit-logs">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head"><div><h1>Audit Logs</h1><p class="muted">Every administrative and customer action recorded in this demo session.</p></div></div>
+      <div class="toolbar"><input type="search" id="auditSearch" placeholder="Search by action or actor…" style="max-width:320px"></div>
+      <div id="auditTable"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+  var admin = EKO_ADMIN.init("audit-logs.html", "Audit Logs");
+  if (admin) {
+    var searchEl = document.getElementById("auditSearch");
+    var tableEl = document.getElementById("auditTable");
+
+    function render() {
+      var q = searchEl.value.trim().toLowerCase();
+      var items = EKO_STORE.getAuditLogs().filter(function (a) {
+        return !q || a.action.toLowerCase().indexOf(q) !== -1 || (a.actorName || "").toLowerCase().indexOf(q) !== -1;
+      });
+      if (!items.length) { tableEl.innerHTML = '<div class="empty-state card">No matching audit log entries.</div>'; return; }
+      tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody>' +
+        items.map(function (a) {
+          return '<tr><td>' + EKO_UTILS.formatDateTime(a.createdAt) + '</td><td>' + (a.actorName || "System") + '</td><td><span class="tag-pill">' + a.action + '</span></td><td>' + a.entityType + (a.entityId && a.entityId !== "-" ? " · " + a.entityId : "") + '</td><td class="muted" style="font-size:.82rem">' + (a.metadata || "") + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+    }
+    searchEl.addEventListener("input", EKO_UTILS.debounce(render, 150));
+    render();
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

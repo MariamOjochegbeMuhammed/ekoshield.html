@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Policy Management | EkoShield Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="admin-policies">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head"><div><h1>Policy Management</h1><p class="muted">Search, filter and update policy statuses.</p></div></div>
+      <div class="toolbar">
+        <input type="search" id="policySearch" placeholder="Search policy number…" style="max-width:260px">
+        <select id="categoryFilter">
+          <option value="">All categories</option>
+          <option>Motor Insurance</option>
+          <option>Health Insurance / HMO</option>
+          <option>Property Insurance</option>
+          <option>Business Insurance</option>
+          <option>Life Insurance</option>
+        </select>
+      </div>
+      <div id="policiesTable"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+  var admin = EKO_ADMIN.init("policies.html", "Policy Management");
+  if (admin) {
+    var tableEl = document.getElementById("policiesTable");
+    var searchEl = document.getElementById("policySearch");
+    var categoryEl = document.getElementById("categoryFilter");
+    var STATUSES = ["Active", "Pending Payment", "Expired", "Cancelled"];
+
+    function ownerName(userId) { var u = EKO_STORE.findUserById(userId); return u ? u.fullName : "Unknown"; }
+
+    function render() {
+      var q = searchEl.value.trim().toLowerCase();
+      var cat = categoryEl.value;
+      var items = EKO_STORE.getAllPolicies().filter(function (p) {
+        return (!q || p.policyNumber.toLowerCase().indexOf(q) !== -1) && (!cat || p.category === cat);
+      });
+      if (!items.length) { tableEl.innerHTML = '<div class="empty-state card">No matching policies.</div>'; return; }
+
+      tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Policy No.</th><th>Customer</th><th>Product</th><th>Premium</th><th>Expiry</th><th>Status</th></tr></thead><tbody>' +
+        items.map(function (p) {
+          return '<tr><td>' + p.policyNumber + '</td><td>' + ownerName(p.userId) + '</td><td>' + p.productName + '</td><td>' + EKO_UTILS.formatNaira(p.premium) + '/' + p.premiumFrequency + '</td><td>' + EKO_UTILS.formatDate(p.expiryDate) + '</td>' +
+            '<td><select data-status="' + p.id + '">' + STATUSES.map(function (s) { return '<option' + (s === p.status ? " selected" : "") + '>' + s + '</option>'; }).join("") + '</select></td></tr>';
+        }).join("") + '</tbody></table></div>';
+
+      tableEl.querySelectorAll("[data-status]").forEach(function (sel) {
+        sel.addEventListener("change", function () {
+          EKO_STORE.updatePolicy(sel.dataset.status, { status: sel.value });
+          EKO_STORE.addAuditLog(admin.fullName, "POLICY_STATUS_UPDATED", "Policy", sel.dataset.status, "Status set to " + sel.value);
+          EKO_UI.toast("Policy updated", "Status changed to " + sel.value + ".", "success");
+        });
+      });
+    }
+
+    searchEl.addEventListener("input", EKO_UTILS.debounce(render, 150));
+    categoryEl.addEventListener("change", render);
+    render();
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

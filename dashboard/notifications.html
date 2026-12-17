@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | EkoShield Assurance Plc</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="dashboard-notifications">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head">
+        <div><h1>Notifications</h1><p class="muted">Updates about your policies, quotes and claims.</p></div>
+        <button class="btn btn-outline-navy" id="markAllReadBtn">Mark all as read</button>
+      </div>
+      <div id="notificationsList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  var user = EKO_DASHBOARD.init("notifications.html", "Notifications");
+  if (user) {
+    var listEl = document.getElementById("notificationsList");
+
+    function render() {
+      var items = EKO_STORE.getNotificationsForUser(user.id).sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty-state card">No notifications yet.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(function (n) {
+        return '<div class="card" style="margin-bottom:.6rem;' + (n.isRead ? "" : "border-left:4px solid var(--emerald)") + '">' +
+          '<div class="flex-between" style="flex-wrap:wrap;gap:.5rem"><strong>' + n.title + (n.isRead ? "" : ' <span class="badge badge-success" style="margin-left:.4rem"><span class="badge-dot"></span>New</span>') + '</strong><span class="muted" style="font-size:.78rem">' + EKO_UTILS.formatDateTime(n.createdAt) + '</span></div>' +
+          '<p class="muted" style="margin-top:.4rem;font-size:.88rem">' + n.message + '</p>' +
+          (n.isRead ? "" : '<button class="btn btn-ghost btn-sm" data-mark="' + n.id + '" style="margin-top:.5rem">Mark as read</button>') +
+          '</div>';
+      }).join("");
+      listEl.querySelectorAll("[data-mark]").forEach(function (btn) {
+        btn.addEventListener("click", function () { EKO_STORE.markNotificationRead(btn.dataset.mark); render(); });
+      });
+    }
+    render();
+
+    document.getElementById("markAllReadBtn").addEventListener("click", function () {
+      EKO_STORE.markAllNotificationsRead(user.id);
+      render();
+      EKO_UI.toast("All caught up", "All notifications marked as read.", "success");
+    });
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

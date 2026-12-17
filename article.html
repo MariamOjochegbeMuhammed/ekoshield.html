@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Article | EkoShield Insurance Blog</title>
+<meta id="metaDescription" name="description" content="EkoShield insurance blog article.">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="article">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container" id="articleRoot">
+      <div class="skeleton" style="height:240px;border-radius:var(--radius-lg)"></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-claim-root"></div>
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("resources");
+  EKO_UI.renderFooter();
+  EKO_UI.renderFloatingClaimsButton();
+
+  var slug = EKO_UTILS.qs("slug");
+  var article = slug ? EKO_DATA.getArticleBySlug(slug) : null;
+  var root = document.getElementById("articleRoot");
+
+  if (!article) {
+    root.innerHTML = '<div class="empty-state card"><h2>Article not found</h2><p class="muted" style="margin-top:.5rem">This article may have been moved or removed.</p><a href="resources.html" class="btn btn-primary" style="margin-top:1.25rem">Back to Resources</a></div>';
+  } else {
+    document.getElementById("pageTitle").textContent = article.title + " | EkoShield Insurance Blog";
+    document.getElementById("metaDescription").setAttribute("content", article.excerpt);
+
+    var bodyHtml = article.content.map(function (block) {
+      if (block.h) return "<h2>" + block.h + "</h2>";
+      return "<p>" + block.p + "</p>";
+    }).join("");
+
+    var related = EKO_DATA.ARTICLES.filter(function (a) { return a.slug !== article.slug && a.category === article.category; }).slice(0, 2);
+    if (!related.length) related = EKO_DATA.ARTICLES.filter(function (a) { return a.slug !== article.slug; }).slice(0, 2);
+
+    root.innerHTML =
+      '<nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><a href="resources.html">Resources</a><span>/</span><span>' + article.title + '</span></nav>' +
+      '<div class="article-body reveal">' +
+        '<span class="tag-pill">' + article.category + '</span>' +
+        '<h1 style="margin-top:.75rem">' + article.title + '</h1>' +
+        '<div class="blog-meta" style="margin:1rem 0 2rem">' +
+          '<span>By ' + article.author + '</span><span>·</span><span>' + EKO_UTILS.formatDate(article.date) + '</span><span>·</span><span>' + article.readingTime + '</span>' +
+        '</div>' +
+        bodyHtml +
+        '<div class="callout" style="margin:var(--space-6) 0">This article is illustrative editorial content written for this demonstration project. It is not licensed financial or insurance advice.</div>' +
+        '<div class="flex" style="gap:.6rem" data-share>' +
+          '<span class="muted" style="font-size:.85rem;align-self:center">Share:</span>' +
+          '<a class="btn btn-ghost btn-sm" href="https://wa.me/?text=' + encodeURIComponent(article.title) + '" target="_blank" rel="noopener">WhatsApp</a>' +
+          '<a class="btn btn-ghost btn-sm" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(article.title) + '" target="_blank" rel="noopener">X / Twitter</a>' +
+        '</div>' +
+        '<div class="divider" style="margin:var(--space-7) 0"></div>' +
+        '<h3>Related articles</h3>' +
+        '<div class="grid blog-grid" style="margin-top:1rem" id="relatedArticles"></div>' +
+      '</div>';
+
+    document.getElementById("relatedArticles").innerHTML = related.map(function (a) {
+      return '<a href="article.html?slug=' + a.slug + '" class="card card-hover blog-card"><div class="cover"><i data-lucide="newspaper" width="26" height="26"></i></div><h3 style="font-size:1rem">' + a.title + '</h3><div class="blog-meta"><span>' + EKO_UTILS.formatDate(a.date) + '</span></div></a>';
+    }).join("");
+
+    EKO_UI.refreshIcons();
+  }
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us | EkoShield Assurance Plc</title>
+<meta name="description" content="Contact EkoShield Assurance Plc — Lekki Phase 1, Lagos. Call our 24/7 claims hotline or send us a message.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ekoshield.ng/contact.html">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="contact">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container">
+      <nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><span>Contact Us</span></nav>
+      <div class="section-head align-left reveal" style="max-width:720px">
+        <span class="eyebrow">Get in touch</span>
+        <h1>We're here to help.</h1>
+      </div>
+
+      <div class="grid contact-grid" id="contactGrid">
+        <div class="reveal">
+          <div class="card" style="margin-bottom:var(--space-4)">
+            <div class="icon-badge"><i data-lucide="map-pin"></i></div>
+            <h4 style="margin-top:1rem">Headquarters</h4>
+            <p class="muted" style="margin-top:.4rem" id="contactAddress"></p>
+          </div>
+          <div class="card" style="margin-bottom:var(--space-4)">
+            <div class="icon-badge"><i data-lucide="phone"></i></div>
+            <h4 style="margin-top:1rem">Phone</h4>
+            <p class="muted" style="margin-top:.4rem"><a id="contactPhone" href="#"></a></p>
+          </div>
+          <div class="card" style="margin-bottom:var(--space-4)">
+            <div class="icon-badge"><i data-lucide="siren"></i></div>
+            <h4 style="margin-top:1rem">24/7 Claims Hotline</h4>
+            <p class="muted" style="margin-top:.4rem"><a id="contactHotline" href="#"></a></p>
+          </div>
+          <div class="card">
+            <div class="icon-badge"><i data-lucide="mail"></i></div>
+            <h4 style="margin-top:1rem">Email</h4>
+            <p class="muted" style="margin-top:.4rem"><a id="contactEmail" href="#"></a><br><a id="contactClaimsEmail" href="#" style="margin-top:.25rem;display:inline-block"></a></p>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <h3>Send us a message</h3>
+          <p class="muted" style="margin-top:.35rem;font-size:.88rem">We typically respond within one business day. This demo form stores messages locally in your browser — no email service is connected.</p>
+          <form id="contactForm" novalidate style="margin-top:var(--space-5)">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cf-name">Full name</label>
+                <input id="cf-name" name="fullName" type="text" autocomplete="name" placeholder="e.g. Chioma Eze">
+                <p class="field-error" data-error-for="fullName"></p>
+              </div>
+              <div class="form-field">
+                <label for="cf-email">Email address</label>
+                <input id="cf-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+                <p class="field-error" data-error-for="email"></p>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cf-phone">Phone number</label>
+                <input id="cf-phone" name="phone" type="tel" autocomplete="tel" placeholder="+234 801 234 5678">
+                <p class="field-error" data-error-for="phone"></p>
+              </div>
+              <div class="form-field">
+                <label for="cf-subject">Subject</label>
+                <select id="cf-subject" name="subject">
+                  <option value="">Select a subject</option>
+                  <option>General enquiry</option>
+                  <option>Request a quote</option>
+                  <option>Claim support</option>
+                  <option>Partnership enquiry</option>
+                  <option>Feedback</option>
+                </select>
+                <p class="field-error" data-error-for="subject"></p>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="cf-message">Message</label>
+              <textarea id="cf-message" name="message" placeholder="How can we help?"></textarea>
+              <p class="field-error" data-error-for="message"></p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="contactSubmitBtn">Send Message</button>
+            <p id="contactSuccess" class="callout" style="margin-top:1rem;display:none"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-claim-root"></div>
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("contact");
+  EKO_UI.renderFooter();
+  EKO_UI.renderFloatingClaimsButton();
+
+  var C = EKO_DATA.COMPANY;
+  document.getElementById("contactAddress").textContent = C.address;
+  document.getElementById("contactPhone").textContent = C.phone;
+  document.getElementById("contactPhone").href = EKO_UTILS.telHref(C.phone);
+  document.getElementById("contactHotline").textContent = C.claimsHotline;
+  document.getElementById("contactHotline").href = EKO_UTILS.telHref(C.claimsHotline);
+  document.getElementById("contactEmail").textContent = C.email;
+  document.getElementById("contactEmail").href = "mailto:" + C.email;
+  document.getElementById("contactClaimsEmail").textContent = C.claimsEmail;
+  document.getElementById("contactClaimsEmail").href = "mailto:" + C.claimsEmail;
+  EKO_UI.refreshIcons();
+
+  var form = document.getElementById("contactForm");
+  var R = EKO_VALIDATE.RULES;
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var result = EKO_VALIDATE.validate(form, {
+      fullName: [{ test: R.required, message: "Enter your full name." }],
+      email: [{ test: R.required, message: "Enter your email address." }, { test: R.email, message: "Enter a valid email address." }],
+      phone: [{ test: R.required, message: "Enter your phone number." }, { test: R.phone, message: "Enter a valid phone number." }],
+      subject: [{ test: R.required, message: "Select a subject." }],
+      message: [{ test: R.required, message: "Enter a message." }, { test: function (v) { return R.minLength(v, 10); }, message: "Message should be at least 10 characters." }]
+    });
+    if (!result.valid) return;
+
+    var btn = document.getElementById("contactSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    setTimeout(function () {
+      EKO_STORE.createContactMessage(Object.assign({ id: EKO_UTILS.genId("msg"), createdAt: new Date().toISOString(), status: "New" }, result.data));
+      btn.disabled = false;
+      btn.textContent = "Send Message";
+      form.reset();
+      var success = document.getElementById("contactSuccess");
+      success.style.display = "block";
+      success.textContent = "Thank you — your message has been recorded in this demo. No real email was sent because no email service is configured.";
+      EKO_UI.toast("Message sent", "We've recorded your message in this demo environment.", "success");
+    }, 700);
+  });
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

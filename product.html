@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Insurance Product | EkoShield Assurance Plc</title>
+<meta id="metaDescription" name="description" content="Explore this EkoShield insurance product's coverage, pricing and add-ons.">
+<meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="product">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container" id="productRoot">
+      <div class="skeleton" style="height:320px;border-radius:var(--radius-lg)"></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-claim-root"></div>
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("products");
+  EKO_UI.renderFooter();
+  EKO_UI.renderFloatingClaimsButton();
+
+  var ICONS = { car: "car", "heart-pulse": "heart-pulse", home: "home", briefcase: "briefcase", "shield-plus": "shield-plus" };
+  var slug = EKO_UTILS.qs("slug");
+  var product = slug ? EKO_STORE.getProduct(slug) : null;
+  var root = document.getElementById("productRoot");
+
+  if (!product) {
+    root.innerHTML =
+      '<div class="empty-state card">' +
+        '<div class="icon-badge" style="margin:0 auto"><i data-lucide="search-x"></i></div>' +
+        '<h2 style="margin-top:1rem">Product not found</h2>' +
+        '<p class="muted" style="margin-top:.5rem">We could not find that insurance product. It may have been renamed or deactivated.</p>' +
+        '<a href="products.html" class="btn btn-primary" style="margin-top:1.25rem">View all products</a>' +
+      '</div>';
+  } else {
+    document.getElementById("pageTitle").textContent = product.name + " | " + product.category + " — EkoShield";
+    document.getElementById("metaDescription").setAttribute("content", product.shortDescription);
+
+    root.innerHTML =
+      '<nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><a href="products.html">Insurance Products</a><span>/</span><span>' + product.name + '</span></nav>' +
+      '<div class="grid reveal product-detail-grid">' +
+        '<div>' +
+          '<span class="eyebrow">' + product.category + '</span>' +
+          '<h1 style="margin-top:.75rem">' + product.name + '</h1>' +
+          '<p class="lead" style="margin-top:.75rem">' + product.shortDescription + '</p>' +
+          '<p class="muted" style="margin-top:.5rem"><strong>Target audience:</strong> ' + product.audience + '</p>' +
+
+          '<h3 style="margin-top:var(--space-6)">Coverage includes</h3>' +
+          '<ul class="highlights" style="margin-top:.75rem">' + product.coverage.map(function (c) { return '<li><i data-lucide="check-circle" width="18" height="18"></i>' + c + '</li>'; }).join("") + '</ul>' +
+
+          '<h3 style="margin-top:var(--space-6)">Coverage types</h3>' +
+          '<div style="margin-top:.75rem;display:flex;gap:.5rem;flex-wrap:wrap">' + product.coverageTypes.map(function (c) { return '<span class="tag-pill">' + c + '</span>'; }).join("") + '</div>' +
+
+          (product.addons.length ? (
+            '<h3 style="margin-top:var(--space-6)">Optional add-ons</h3>' +
+            '<div class="table-wrap" style="margin-top:.75rem"><table><thead><tr><th>Add-on</th><th>Description</th><th>Illustrative fee</th></tr></thead><tbody>' +
+            product.addons.map(function (a) { return '<tr><td>' + a.name + '</td><td>' + a.description + '</td><td>' + EKO_UTILS.formatNaira(a.flatFeeNGN) + '</td></tr>'; }).join("") +
+            '</tbody></table></div>'
+          ) : "") +
+
+          '<div class="callout" style="margin-top:var(--space-6)"><strong>Note:</strong> All prices on this page are illustrative starting premiums used for demonstration purposes. They are not binding offers or approved underwriting rates.</div>' +
+        '</div>' +
+
+        '<aside>' +
+          '<div class="card" style="position:sticky;top:calc(var(--header-h) + 24px)">' +
+            '<div class="icon-badge"><i data-lucide="' + (ICONS[product.icon] || "shield") + '"></i></div>' +
+            '<p class="price" style="margin-top:1rem;font-size:1.4rem">' + product.startingPremiumLabel + '</p>' +
+            '<p class="muted" style="font-size:.82rem">Illustrative starting premium</p>' +
+            '<a href="quote.html?product=' + product.slug + '" class="btn btn-primary btn-block" style="margin-top:1.25rem">Get an Instant Quote</a>' +
+            '<a href="claims.html" class="btn btn-outline-navy btn-block" style="margin-top:.6rem">File a Claim</a>' +
+            '<div class="divider"></div>' +
+            '<p style="font-size:.82rem" class="muted">Questions about this product?</p>' +
+            '<p style="font-weight:700;margin-top:.25rem"><a href="' + EKO_UTILS.telHref(EKO_DATA.COMPANY.phone) + '">' + EKO_DATA.COMPANY.phone + '</a></p>' +
+          '</div>' +
+        '</aside>' +
+      '</div>' +
+
+      '<div class="section-head" style="margin-top:var(--space-8)">' +
+        '<span class="eyebrow">Explore more</span><h2>Other EkoShield products</h2>' +
+      '</div>' +
+      '<div class="grid product-grid" id="relatedProducts"></div>';
+
+    var related = EKO_STORE.getProducts().filter(function (p) { return p.id !== product.id; }).slice(0, 3);
+    document.getElementById("relatedProducts").innerHTML = related.map(function (p) {
+      return (
+        '<div class="card card-hover product-card">' +
+          '<div class="icon-badge"><i data-lucide="' + (ICONS[p.icon] || "shield") + '"></i></div>' +
+          '<h3>' + p.name + '</h3>' +
+          '<p class="muted" style="font-size:.88rem">' + p.shortDescription + '</p>' +
+          '<p class="price">' + p.startingPremiumLabel + '</p>' +
+          '<div class="card-actions"><a href="product.html?slug=' + p.slug + '" class="btn btn-outline-navy btn-sm">Learn More</a><a href="quote.html?product=' + p.slug + '" class="btn btn-primary btn-sm">Get a Quote</a></div>' +
+        '</div>'
+      );
+    }).join("");
+
+    EKO_UI.refreshIcons();
+  }
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resources &amp; Insurance Blog | EkoShield Assurance Plc</title>
+<meta name="description" content="Practical guides on motor, health, property, SME and life insurance in Nigeria from the EkoShield editorial team.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ekoshield.ng/resources.html">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="resources">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container">
+      <nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><span>Resources</span></nav>
+      <div class="section-head align-left reveal" style="max-width:720px">
+        <span class="eyebrow">Resources &amp; Insurance Blog</span>
+        <h1>Guides to help you choose the right cover.</h1>
+      </div>
+      <div class="grid blog-grid" id="blogGrid"></div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-claim-root"></div>
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("resources");
+  EKO_UI.renderFooter();
+  EKO_UI.renderFloatingClaimsButton();
+
+  document.getElementById("blogGrid").innerHTML = EKO_DATA.ARTICLES.map(function (a) {
+    return (
+      '<a href="article.html?slug=' + a.slug + '" class="card card-hover blog-card reveal">' +
+        '<div class="cover"><i data-lucide="newspaper" width="28" height="28"></i></div>' +
+        '<span class="tag-pill">' + a.category + '</span>' +
+        '<h3 style="margin-top:.6rem;font-size:1.05rem">' + a.title + '</h3>' +
+        '<p class="muted" style="font-size:.86rem;margin-top:.5rem">' + a.excerpt + '</p>' +
+        '<div class="blog-meta"><span>' + EKO_UTILS.formatDate(a.date) + '</span><span>·</span><span>' + a.readingTime + '</span></div>' +
+      '</a>'
+    );
+  }).join("");
+  EKO_UI.refreshIcons();
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

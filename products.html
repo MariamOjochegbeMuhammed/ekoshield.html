@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insurance Products | Motor, Health, Home, SME &amp; Life Cover — EkoShield</title>
+<meta name="description" content="Compare EkoShield's illustrative insurance products: Danfo-Safe Auto Cover, EkoCare Flex Health, Ileya & Home Guard, HustleProtect SME and TermLife Legacy.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ekoshield.ng/products.html">
+<meta property="og:title" content="Insurance Products — EkoShield Assurance Plc">
+<meta property="og:description" content="Motor, health, home, SME and life insurance built for Lagos.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="products">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container">
+      <nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><span>Insurance Products</span></nav>
+      <div class="section-head align-left reveal" style="max-width:720px">
+        <span class="eyebrow">Car insurance Lagos · Health insurance Lagos · SME business insurance Nigeria</span>
+        <h1>Insurance products for everyday Lagos life.</h1>
+        <p class="lead" style="margin-top:1rem">Five illustrative products covering motor, health, home, business and life insurance. All prices shown are illustrative starting premiums, not binding offers.</p>
+      </div>
+      <div class="grid product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <section class="section section-navy" style="padding-top:0">
+    <div class="container">
+      <div class="section-emerald-cta reveal">
+        <h2 style="color:#fff">Not sure which cover fits you?</h2>
+        <p class="muted" style="margin-top:.75rem;color:#cbd9e8">Use our instant quote calculator to compare illustrative premiums across products.</p>
+        <div class="btn-group">
+          <a href="quote.html" class="btn btn-primary">Get an Instant Quote</a>
+          <a href="contact.html" class="btn btn-outline">Talk to Us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="floating-claim-root"></div>
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("products");
+  EKO_UI.renderFooter();
+  EKO_UI.renderFloatingClaimsButton();
+
+  var ICONS = { car: "car", "heart-pulse": "heart-pulse", home: "home", briefcase: "briefcase", "shield-plus": "shield-plus" };
+
+  document.getElementById("productGrid").innerHTML = EKO_STORE.getProducts().filter(function (p) { return p.isActive !== false; }).map(function (p) {
+    return (
+      '<div class="card card-hover product-card reveal">' +
+        '<div class="icon-badge"><i data-lucide="' + (ICONS[p.icon] || "shield") + '"></i></div>' +
+        '<span class="tag-pill">' + p.category + '</span>' +
+        '<h3>' + p.name + '</h3>' +
+        '<p class="audience">' + p.audience + '</p>' +
+        '<p class="muted" style="font-size:.88rem">' + p.shortDescription + '</p>' +
+        '<ul class="highlights">' + p.highlights.map(function (h) { return '<li><i data-lucide="check-circle" width="16" height="16"></i>' + h + '</li>'; }).join("") + '</ul>' +
+        '<p class="price">' + p.startingPremiumLabel + ' <small>illustrative</small></p>' +
+        '<div class="card-actions">' +
+          '<a href="product.html?slug=' + p.slug + '" class="btn btn-outline-navy btn-sm">Learn More</a>' +
+          '<a href="quote.html?product=' + p.slug + '" class="btn btn-primary btn-sm">Get a Quote</a>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+  EKO_UI.refreshIcons();
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Policies | EkoShield Assurance Plc</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="dashboard-policies">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head">
+        <div><h1>My Policies</h1><p class="muted">All your simulated EkoShield insurance policies.</p></div>
+        <a href="../quote.html" class="btn btn-primary"><i data-lucide="plus" width="16" height="16"></i> Buy Insurance</a>
+      </div>
+
+      <div class="toolbar">
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option>Active</option>
+          <option>Pending Payment</option>
+          <option>Expired</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+
+      <div id="policiesList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  var user = EKO_DASHBOARD.init("policies.html", "My Policies");
+  if (user) {
+    var allPolicies = EKO_STORE.getPoliciesForUser(user.id);
+    var listEl = document.getElementById("policiesList");
+    var filterEl = document.getElementById("statusFilter");
+
+    function statusBadgeClass(status) {
+      return { "Active": "success", "Pending Payment": "warning", "Expired": "neutral", "Cancelled": "danger" }[status] || "neutral";
+    }
+
+    function render() {
+      var filter = filterEl.value;
+      var items = allPolicies.filter(function (p) { return !filter || p.status === filter; });
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty-state card"><div class="icon-badge" style="margin:0 auto"><i data-lucide="shield-off"></i></div><h3 style="margin-top:1rem">No policies found</h3><p class="muted" style="margin-top:.5rem">Get an instant quote to purchase your first simulated policy.</p><a href="../quote.html" class="btn btn-primary" style="margin-top:1.25rem">Get a Quote</a></div>';
+        EKO_UI.refreshIcons();
+        return;
+      }
+      listEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Policy No.</th><th>Product</th><th>Coverage</th><th>Premium</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody>' +
+        items.map(function (p) {
+          return '<tr><td>' + p.policyNumber + '</td><td>' + p.productName + '</td><td>' + p.coverageType + '</td><td>' + EKO_UTILS.formatNaira(p.premium) + '/' + p.premiumFrequency + '</td><td>' + EKO_UTILS.formatDate(p.expiryDate) + '</td><td><span class="badge badge-' + statusBadgeClass(p.status) + '"><span class="badge-dot"></span>' + p.status + '</span></td><td style="white-space:nowrap"><a href="policy-detail.html?id=' + p.id + '" class="btn btn-ghost btn-sm">View</a> <a href="policy-detail.html?id=' + p.id + '&print=1" class="btn btn-ghost btn-sm">Download</a></td></tr>';
+        }).join("") + '</tbody></table></div>';
+      EKO_UI.refreshIcons();
+    }
+    filterEl.addEventListener("change", render);
+    render();
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

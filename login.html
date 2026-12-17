@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Login | EkoShield Assurance Plc</title>
+<meta name="description" content="Log in to your EkoShield demo customer dashboard to manage policies, quotes, claims and payments.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="login">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <div class="container auth-shell">
+    <div class="card auth-card reveal">
+      <a href="index.html" class="brand"></a>
+      <h1 style="font-size:1.5rem;text-align:center">Welcome back</h1>
+      <p class="muted text-center" style="margin-top:.4rem">Log in to manage your policies, quotes and claims.</p>
+
+      <div class="demo-banner" style="margin-top:1.25rem"><i data-lucide="info" width="16" height="16"></i><span>Demo customer: <strong>tunde.bakare@example.ng</strong> / <strong>Demo@1234</strong>. Demo admin: <strong>admin@ekoshield.ng</strong> / <strong>Admin@2026</strong>.</span></div>
+
+      <form id="loginForm" novalidate style="margin-top:var(--space-5)">
+        <div class="form-field">
+          <label for="li-email">Email address</label>
+          <input id="li-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+          <p class="field-error" data-error-for="email"></p>
+        </div>
+        <div class="form-field">
+          <label for="li-password">Password</label>
+          <div class="input-icon-wrap">
+            <input id="li-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+            <button type="button" class="icon-btn js-toggle-password" aria-label="Show password"><i data-lucide="eye" width="18" height="18"></i></button>
+          </div>
+          <p class="field-error" data-error-for="password"></p>
+        </div>
+        <div class="flex-between">
+          <label class="checkbox-row"><input type="checkbox" name="remember"> Remember me</label>
+          <a href="#" id="forgotPasswordLink" style="font-size:.85rem;font-weight:700;color:var(--emerald-600)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn" style="margin-top:1.25rem">Log In</button>
+        <p class="field-error" id="loginFormError" style="text-align:center;margin-top:.5rem"></p>
+      </form>
+
+      <p class="text-center muted" style="margin-top:var(--space-5);font-size:.9rem">Don't have an account? <a href="register.html" style="color:var(--emerald-600);font-weight:700">Create one</a></p>
+    </div>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="forgotModal">
+  <div class="modal-box">
+    <h3>Forgot password</h3>
+    <p class="muted" style="margin-top:.5rem">Password reset emails require a configured transactional email provider, which is not connected in this demo. In a production build, this would trigger a secure reset link sent to your email address.</p>
+    <button class="btn btn-primary btn-block" id="closeForgotModal" style="margin-top:1.25rem">Got it</button>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script>
+  EKO_UI.renderHeader("");
+  EKO_UI.renderFooter();
+  document.querySelector(".auth-card .brand").innerHTML = document.querySelector("#siteHeaderEl .brand").innerHTML;
+
+  if (EKO_AUTH.isAuthenticated()) {
+    window.location.replace(EKO_AUTH.isAdmin() ? "admin/index.html" : "dashboard/index.html");
+  }
+
+  var form = document.getElementById("loginForm");
+  var R = EKO_VALIDATE.RULES;
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    document.getElementById("loginFormError").textContent = "";
+    var result = EKO_VALIDATE.validate(form, {
+      email: [{ test: R.required, message: "Enter your email address." }, { test: R.email, message: "Enter a valid email address." }],
+      password: [{ test: R.required, message: "Enter your password." }]
+    });
+    if (!result.valid) return;
+
+    var btn = document.getElementById("loginSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Logging in…";
+    setTimeout(function () {
+      var outcome = EKO_AUTH.login(result.data.email, result.data.password, result.data.remember === "on");
+      btn.disabled = false;
+      btn.textContent = "Log In";
+      if (!outcome.ok) {
+        document.getElementById("loginFormError").textContent = outcome.error;
+        return;
+      }
+      EKO_UI.toast("Welcome back", "Redirecting to your dashboard…", "success");
+      setTimeout(function () {
+        window.location.href = outcome.user.role === "admin" ? "admin/index.html" : "dashboard/index.html";
+      }, 500);
+    }, 500);
+  });
+
+  var forgotModal = document.getElementById("forgotModal");
+  document.getElementById("forgotPasswordLink").addEventListener("click", function (e) { e.preventDefault(); forgotModal.classList.add("open"); });
+  document.getElementById("closeForgotModal").addEventListener("click", function () { forgotModal.classList.remove("open"); });
+</script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

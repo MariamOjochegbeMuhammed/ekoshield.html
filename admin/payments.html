@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Records | EkoShield Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="admin-payments">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head"><div><h1>Payment Records</h1><p class="muted">All simulated DEMO payment transactions across customer accounts.</p></div></div>
+      <div id="paymentsTable"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/admin.js"></script>
+<script>
+  var admin = EKO_ADMIN.init("payments.html", "Payment Records");
+  if (admin) {
+    var payments = EKO_STORE.getAllPayments();
+    var tableEl = document.getElementById("paymentsTable");
+    if (!payments.length) {
+      tableEl.innerHTML = '<div class="empty-state card">No payment records yet.</div>';
+    } else {
+      tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Policy</th><th>Amount</th><th>Provider</th><th>Reference</th><th>Status</th></tr></thead><tbody>' +
+        payments.map(function (p) {
+          var u = EKO_STORE.findUserById(p.userId);
+          var cls = { "Successful": "success", "Pending": "warning", "Failed": "danger", "Refunded": "neutral" }[p.status] || "neutral";
+          return '<tr><td>' + EKO_UTILS.formatDate(p.createdAt) + '</td><td>' + (u ? u.fullName : "Unknown") + '</td><td>' + p.policyNumber + '</td><td>' + EKO_UTILS.formatNaira(p.amount) + '</td><td>' + p.provider + '</td><td>' + p.reference + '</td><td><span class="badge badge-' + cls + '"><span class="badge-dot"></span>' + p.status + '</span></td></tr>';
+        }).join("") + '</tbody></table></div>';
+    }
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

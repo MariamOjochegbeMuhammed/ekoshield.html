@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Quotes | EkoShield Assurance Plc</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-page="dashboard-quotes">
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app-main">
+    <div class="app-topbar" id="app-topbar"></div>
+    <div class="app-content" id="app-content">
+      <div class="page-head">
+        <div><h1>My Quotes</h1><p class="muted">Illustrative quotes you've saved for later.</p></div>
+        <a href="../quote.html" class="btn btn-primary"><i data-lucide="calculator" width="16" height="16"></i> New Quote</a>
+      </div>
+      <div id="quotesList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/partials.js"></script>
+<script src="../assets/js/validation.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+  var user = EKO_DASHBOARD.init("quotes.html", "My Quotes");
+  if (user) {
+    var quotes = EKO_STORE.getQuotesForUser(user.id);
+    var listEl = document.getElementById("quotesList");
+    if (!quotes.length) {
+      listEl.innerHTML = '<div class="empty-state card"><div class="icon-badge" style="margin:0 auto"><i data-lucide="file-text"></i></div><h3 style="margin-top:1rem">No saved quotes yet</h3><p class="muted" style="margin-top:.5rem">Use the instant quote calculator and click "Save Quote" to keep one here.</p><a href="../quote.html" class="btn btn-primary" style="margin-top:1.25rem">Get an Instant Quote</a></div>';
+    } else {
+      listEl.innerHTML = quotes.map(function (q) {
+        var expired = new Date(q.expiresAt) < new Date();
+        var prod = EKO_STORE.getProduct(q.productId);
+        var slug = prod ? prod.slug : "";
+        return '<div class="card" style="margin-bottom:.75rem"><div class="flex-between" style="flex-wrap:wrap;gap:.5rem"><div><h4>' + q.productName + '</h4><p class="muted" style="font-size:.82rem;margin-top:.25rem">' + q.inputSummary + '</p></div><div class="text-center"><p class="price" style="font-size:1.2rem">' + EKO_UTILS.formatNaira(q.calculatedPremium) + '</p><p class="muted" style="font-size:.76rem">/' + q.premiumFrequency + '</p></div></div><div class="flex-between" style="margin-top:.75rem"><span class="badge badge-' + (expired ? "neutral" : "success") + '"><span class="badge-dot"></span>' + (expired ? "Expired" : "Valid until " + EKO_UTILS.formatDate(q.expiresAt)) + '</span><a href="../quote.html?product=' + slug + '" class="btn btn-outline-navy btn-sm">Recalculate</a></div></div>';
+      }).join("");
+    }
+    EKO_UI.refreshIcons();
+  }
+</script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

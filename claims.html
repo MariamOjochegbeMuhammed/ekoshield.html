@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claims Centre | EkoShield Assurance Plc</title>
+<meta name="description" content="Submit a new insurance claim or track an existing claim with EkoShield's Claims Centre.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://www.ekoshield.ng/claims.html">
+<link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="claims">
+<a href="#main" class="skip-link">Skip to main content</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:var(--space-7)">
+    <div class="container" style="max-width:860px">
+      <nav class="breadcrumbs"><a href="index.html">Home</a><span>/</span><span>Claims Centre</span></nav>
+      <div class="section-head align-left reveal">
+        <span class="eyebrow">Claims Centre</span>
+        <h1>Making a claim should be simpler.</h1>
+        <p class="lead" style="margin-top:.75rem">We are committed to making the claims process transparent, accessible and convenient.</p>
+      </div>
+
+      <div class="hotline-chip reveal" style="font-size:.95rem;padding:.75rem 1.1rem;margin-bottom:var(--space-5)">
+        <i data-lucide="phone-call" width="16" height="16"></i> 24/7 Claims Hotline: <span id="claimsHotlineText" style="margin-left:.3rem"></span>
+      </div>
+
+      <div class="flex reveal" style="gap:.6rem;margin-bottom:var(--space-5)">
+        <button class="btn btn-primary btn-sm" id="tabSubmit">Submit a New Claim</button>
+        <button class="btn btn-outline-navy btn-sm" id="tabTrack">Track an Existing Claim</button>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="card reveal" id="submitPanel">
+        <div id="submitLoggedOut" style="display:none" class="empty-state">
+          <div class="icon-badge" style="margin:0 auto"><i data-lucide="lock"></i></div>
+          <h3 style="margin-top:1rem">Log in to submit a claim</h3>
+          <p class="muted" style="margin-top:.5rem">Claims are linked to your EkoShield account so you can track them from your dashboard.</p>
+          <a href="login.html" class="btn btn-primary" style="margin-top:1.25rem">Log In</a>
+          <a href="register.html" class="btn btn-ghost" style="margin-top:.5rem">Create an account</a>
+        </div>
+        <form id="claimForm" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cl-policyNumber">Policy number</label>
+              <select id="cl-policyNumber" name="policyNumber"></select>
+              <p class="field-error" data-error-for="policyNumber"></p>
+            </div>
+            <div class="form-field">
+              <label for="cl-category">Claim category</label>
+              <select id="cl-category" name="category">
+                <option>Motor Insurance</option>
+                <option>Health Insurance / HMO</option>
+                <option>Property Insurance</option>
+                <option>Business Insurance</option>
+                <option>Life Insurance</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cl-incidentDate">Incident date</label>
+              <input id="cl-incidentDate" type="date" name="incidentDate">
+              <p class="field-error" data-error-for="incidentDate"></p>
+            </div>
+            <div class="form-field">
+              <label for="cl-incidentLocation">Incident location</label>
+              <input id="cl-incidentLocation" type="text" name="incidentLocation" placeholder="e.g. Ojota, Lagos">
+              <p class="field-error" data-error-for="incidentLocation"></p>
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="cl-description">Description of incident</label>
+            <textarea id="cl-description" name="description" placeholder="Briefly describe what happened"></textarea>
+            <p class="field-error" data-error-for="description"></p>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cl-estimatedLoss">Estimated loss amount (₦)</label>
+              <input id="cl-estimatedLoss" type="number" name="estimatedLoss" min="0" step="1000">
+              <p class="field-error" data-error-for="estimatedLoss"></p>
+            </div>
+            <div class="form-field">
+              <label for="cl-contactPhone">Contact phone number</label>
+              <input id="cl-contactPhone" type="tel" name="contactPhone" placeholder="+234 801 234 5678">
+              <p class="field-error" data-error-for="contactPhone"></p>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Supporting documents</label>
+            <div class="file-drop" id="fileDrop" tabindex="0" role="button">
+              <i data-lucide="upload-cloud" width="26" height="26"></i>
+              <p style="margin-top:.5rem">Click or drag files here</p>
+              <p class="hint">Photos, videos, police reports or repair estimates — JPG, PNG, WEBP, MP4 or PDF, max 8MB each.</p>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf" style="display:none">
+            <div class="file-list" id="fileList"></div>
+            <p class="field-error" id="fileError"></p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="claimSubmitBtn" style="margin-top:.5rem">Submit Claim</button>
+        </form>
+      </div>
+
+      <!-- TRACK -->
+      <div class="card reveal" id="trackPanel" style="display:none">
+        <h3>Track your claim</h3>
+        <p class="muted" style="margin-top:.4rem;font-size:.88rem">Enter your claim reference and policy number to view progress.</p>
+        <form id="trackForm" novalidate style="margin-top:1rem">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="tr-ref">Claim reference</label>
+              <input id="tr-ref" name="claimReference" placeholder="e.g. CLM-EKO-77341">
+              <p class="field-error" data-error-for="claimReference"></p>
+            </div>
+            <div class="form-field">
+              <label for="tr-policy">Policy number</label>
+              <input id="tr-policy" name="policyNumber" placeholder="e.g. EKO-2026-88412">
+              <p class="field-error" data-error-for="policyNumber"></p>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Track Claim</button>
+        </form>
+        <div id="trackResult" style="display:none;margin-top:var(--space-6)"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/partials.js"></script>
+<script src="assets/js/validation.js"></script>
+<script src="assets/js/claims-portal.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
